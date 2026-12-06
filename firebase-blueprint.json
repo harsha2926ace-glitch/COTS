@@ -1,0 +1,230 @@
+{
+  "entities": {
+    "Customer": {
+      "title": "Customer",
+      "description": "Registered customer profile with isolated contact and delivery details.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "email": { "type": "string", "format": "email", "maxLength": 180 },
+        "phone": { "type": "string", "maxLength": 32 },
+        "defaultAddress": { "type": "string", "maxLength": 300 },
+        "cityRegion": { "type": "string", "maxLength": 120 },
+        "totalOrders": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "name", "email", "totalOrders", "createdAt", "updatedAt"]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "Store catalog item with stock inventory and pricing.",
+      "type": "object",
+      "properties": {
+        "productId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "sku": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "name": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "category": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "description": { "type": "string", "maxLength": 600 },
+        "price": { "type": "number" },
+        "stock": { "type": "integer" },
+        "imageUrl": { "type": "string", "maxLength": 500 },
+        "isActive": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["productId", "sku", "name", "category", "price", "stock", "imageUrl", "isActive", "createdAt", "updatedAt"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Customer order record containing fulfillment state, payment status, and delivery details.",
+      "type": "object",
+      "properties": {
+        "orderId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "customerUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "customerName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "customerEmail": { "type": "string", "format": "email", "maxLength": 180 },
+        "phone": { "type": "string", "maxLength": 32 },
+        "deliveryAddress": { "type": "string", "minLength": 5, "maxLength": 300 },
+        "cityRegion": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "status": {
+          "type": "string",
+          "enum": ["Order Placed", "Order Confirmed", "Packed", "Shipped", "Out for Delivery", "Delivered", "Delivery Failed", "Cancelled"]
+        },
+        "paymentStatus": { "type": "string", "enum": ["Paid", "Pending", "Refunded"] },
+        "totalAmount": { "type": "number" },
+        "itemCount": { "type": "integer" },
+        "expectedDelivery": { "type": "string", "maxLength": 60 },
+        "assignedAgentUid": { "type": "string", "maxLength": 128 },
+        "assignedAgentName": { "type": "string", "maxLength": 120 },
+        "cancellationReason": { "type": "string", "maxLength": 240 },
+        "isDemo": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orderId", "customerUid", "customerName", "customerEmail", "deliveryAddress", "cityRegion", "status", "paymentStatus", "totalAmount", "itemCount", "expectedDelivery", "isDemo", "createdAt", "updatedAt"]
+    },
+    "OrderItem": {
+      "title": "OrderItem",
+      "description": "Line item belonging to an order.",
+      "type": "object",
+      "properties": {
+        "orderItemId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "orderId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "customerUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "productId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "productName": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "productImage": { "type": "string", "maxLength": 500 },
+        "quantity": { "type": "integer" },
+        "unitPrice": { "type": "number" },
+        "subtotal": { "type": "number" }
+      },
+      "required": ["orderItemId", "orderId", "customerUid", "productId", "productName", "quantity", "unitPrice", "subtotal"]
+    },
+    "OrderTracking": {
+      "title": "OrderTracking",
+      "description": "PII-scrubbed public order tracking projection queried strictly by exact Order ID.",
+      "type": "object",
+      "properties": {
+        "orderId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "customerUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "currentStatus": {
+          "type": "string",
+          "enum": ["Order Placed", "Order Confirmed", "Packed", "Shipped", "Out for Delivery", "Delivered", "Delivery Failed", "Cancelled"]
+        },
+        "paymentStatus": { "type": "string", "enum": ["Paid", "Pending", "Refunded"] },
+        "cityRegion": { "type": "string", "maxLength": 120 },
+        "expectedDelivery": { "type": "string", "maxLength": 60 },
+        "totalAmount": { "type": "number" },
+        "itemSummary": { "type": "string", "maxLength": 300 },
+        "itemCount": { "type": "integer" },
+        "cancellationReason": { "type": "string", "maxLength": 240 },
+        "isDemo": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orderId", "customerUid", "currentStatus", "paymentStatus", "cityRegion", "expectedDelivery", "totalAmount", "itemSummary", "itemCount", "isDemo", "createdAt", "updatedAt"]
+    },
+    "ShipmentTracking": {
+      "title": "ShipmentTracking",
+      "description": "Timestamped milestone entry in an order's shipment tracking timeline.",
+      "type": "object",
+      "properties": {
+        "trackingId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "orderId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "status": {
+          "type": "string",
+          "enum": ["Order Placed", "Order Confirmed", "Packed", "Shipped", "Out for Delivery", "Delivered", "Delivery Failed", "Cancelled"]
+        },
+        "location": { "type": "string", "maxLength": 160 },
+        "description": { "type": "string", "minLength": 3, "maxLength": 320 },
+        "updatedByUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "updatedByRole": { "type": "string", "enum": ["customer", "staff", "delivery_agent", "admin"] },
+        "timestamp": { "type": "string", "format": "date-time" }
+      },
+      "required": ["trackingId", "orderId", "status", "location", "description", "updatedByUid", "updatedByRole", "timestamp"]
+    },
+    "Staff": {
+      "title": "Staff",
+      "description": "Fulfillment and warehouse staff member authorized to confirm, pack, and ship orders.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "email": { "type": "string", "format": "email", "maxLength": 180 },
+        "department": { "type": "string", "maxLength": 80 },
+        "shift": { "type": "string", "maxLength": 40 },
+        "isActive": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "name", "email", "department", "shift", "isActive", "createdAt"]
+    },
+    "DeliveryAgent": {
+      "title": "DeliveryAgent",
+      "description": "Courier or delivery agent authorized to update last-mile delivery statuses.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "email": { "type": "string", "format": "email", "maxLength": 180 },
+        "phone": { "type": "string", "maxLength": 32 },
+        "vehicleType": { "type": "string", "maxLength": 60 },
+        "zone": { "type": "string", "maxLength": 80 },
+        "isActive": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "name", "email", "vehicleType", "zone", "isActive", "createdAt"]
+    },
+    "Payment": {
+      "title": "Payment",
+      "description": "Payment transaction record linked to a customer order.",
+      "type": "object",
+      "properties": {
+        "paymentId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "orderId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "customerUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "amount": { "type": "number" },
+        "method": { "type": "string", "enum": ["Card", "Bank Transfer", "UPI", "Cash on Delivery"] },
+        "status": { "type": "string", "enum": ["Paid", "Pending", "Refunded"] },
+        "transactionRef": { "type": "string", "maxLength": 80 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["paymentId", "orderId", "customerUid", "amount", "method", "status", "transactionRef", "createdAt"]
+    },
+    "Admin": {
+      "title": "Admin",
+      "description": "System administrator authorization record.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 180 },
+        "name": { "type": "string", "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "name", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/customers/{customerId}": {
+      "schema": { "$ref": "#/entities/Customer" },
+      "description": "Customer profiles keyed by Firebase Auth UID with isolated PII."
+    },
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Product catalog and inventory counts."
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "Full customer order records protected by owner, staff, agent, and admin rules."
+    },
+    "/orders/{orderId}/items/{itemId}": {
+      "schema": { "$ref": "#/entities/OrderItem" },
+      "description": "Line items associated with each order."
+    },
+    "/order_tracking/{orderId}": {
+      "schema": { "$ref": "#/entities/OrderTracking" },
+      "description": "PII-scrubbed order tracking projection allowing exact Order ID lookups."
+    },
+    "/order_tracking/{orderId}/history/{trackingId}": {
+      "schema": { "$ref": "#/entities/ShipmentTracking" },
+      "description": "Chronological milestone entries for each tracked order."
+    },
+    "/staff/{staffUid}": {
+      "schema": { "$ref": "#/entities/Staff" },
+      "description": "Store fulfillment staff accounts."
+    },
+    "/delivery_agents/{agentUid}": {
+      "schema": { "$ref": "#/entities/DeliveryAgent" },
+      "description": "Delivery agent accounts and coverage zones."
+    },
+    "/payments/{paymentId}": {
+      "schema": { "$ref": "#/entities/Payment" },
+      "description": "Order payment records."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/Admin" },
+      "description": "Administrator role registry."
+    }
+  }
+}

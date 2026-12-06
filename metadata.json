@@ -1,0 +1,6 @@
+{
+  "name": "COTS — Customer Order Tracking System",
+  "description": "Commercial order tracking platform with real-time shipment milestones, storefront ordering, and role-based fulfillment dashboards for customers, staff, delivery agents, and administrators.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
